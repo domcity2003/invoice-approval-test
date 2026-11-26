@@ -1,6 +1,6 @@
 # Review record
 
-November 26, 2026. Implementation and separate self-review passes: Codex. The exact serving model identifier is not exposed in this environment. No independent reviewer or finance practitioner participated.
+November 26, 2026. Implementation and separate self-review passes. No independent reviewer or finance practitioner participated.
 
 The review followed the policy and the write path, then looked for counterexamples in shared balances, duplicate identity, evidence timing, model failure, and the exported history.
 

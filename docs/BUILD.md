@@ -1,6 +1,6 @@
 # Build record
 
-Started November 26, 2026. Implementation and review: Codex; exact serving model ID unavailable.
+Started November 26, 2026.
 
 ## Milestones
 

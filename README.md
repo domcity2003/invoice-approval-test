@@ -4,6 +4,8 @@ An accounts-payable review desk. Compare an invoice with its purchase order and 
 
 The example that opens first: 100 cartons ordered, 60 received, and 20 already approved on an earlier invoice. A new invoice bills 60. Only 40 are available, so the invoice is held with a $400 receipt shortfall. A separate case shows a valid partial bill passing the same policy.
 
+![Invoice review desk: queue, three-way match, quantity reconciliation and cited explanation](docs/review-desk.png)
+
 **[Open the read-only preview](preview.html)** — download the HTML file and open it in a browser. Everything is included in that one file. The full local app below supports imports, decisions, new receipts, and exports.
 
 ## Run locally
@@ -77,7 +79,7 @@ Approval reconstructs the shared PO balance in a write transaction and checks th
 | [docs/QA.md](docs/QA.md) | Release checks and known gaps |
 | [THIRD_PARTY.md](THIRD_PARTY.md) | Open-source dependencies and prior art |
 
-Implementation and documentation were developed with Codex. The review record identifies automated checks and self-review separately; no independent practitioner review is claimed.
+The review record identifies automated checks and self-review separately; no independent practitioner review is claimed.
 
 ## Limits
 

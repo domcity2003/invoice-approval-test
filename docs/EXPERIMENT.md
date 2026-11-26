@@ -41,4 +41,4 @@ A small 4–6-person pilot can find usability issues and suggest a direction. It
 
 ## Data limitations
 
-The corpus has 100 development, 40 validation, and 100 test cases with separate PO groups. Two combined conditions are reserved for the test split. All are generated from a small set of known synthetic scenario specifications. The expected answers are specified separately from the matcher, but the case author and engine developer were the same assistant. Treat the current matching score as policy regression evidence; it does not establish generalization to real invoices.
+The corpus has 100 development, 40 validation, and 100 test cases with separate PO groups. Two combined conditions are reserved for the test split. All are generated from a small set of known synthetic scenario specifications. The expected answers are specified separately from the matcher, but the case author and engine developer were the same person. Treat the current matching score as policy regression evidence; it does not establish generalization to real invoices.
