@@ -1,0 +1,18 @@
+{
+  "seed": 261126,
+  "splits": {
+    "development": {
+      "count": 100,
+      "sha256": "6ac35451e648740a7fae39c8a84a9adb8ab3258ef6261ba5e1d5a2f5574a1f44"
+    },
+    "validation": {
+      "count": 40,
+      "sha256": "218f9e67dfc5af58807e04e245cda186f072a4874ec0c022373bdefeb6344976"
+    },
+    "test": {
+      "count": 100,
+      "sha256": "8d206e8aaf1cd3b61f81e8992daa9e9be0701e52a5c60b2d6c666c648271d8fa"
+    }
+  },
+  "notes": "Synthetic policy stress test, not AP prevalence."
+}

@@ -1,0 +1,367 @@
+{
+  "$defs": {
+    "Invoice": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "number": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Number",
+          "type": "string"
+        },
+        "vendor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "vendor_name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Vendor Name",
+          "type": "string"
+        },
+        "po_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Po Id",
+          "type": "string"
+        },
+        "date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Date",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/InvoiceLine"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        },
+        "total_cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Total Cents",
+          "type": "integer"
+        },
+        "currency": {
+          "default": "USD",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Currency",
+          "type": "string"
+        },
+        "other_charges_cents": {
+          "default": 0,
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Other Charges Cents",
+          "type": "integer"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "number",
+        "vendor_id",
+        "vendor_name",
+        "po_id",
+        "date",
+        "lines",
+        "total_cents"
+      ],
+      "title": "Invoice",
+      "type": "object"
+    },
+    "InvoiceLine": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "item": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Item",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "unit_price_cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unit Price Cents",
+          "type": "integer"
+        },
+        "unit": {
+          "default": "each",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "po_line_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Po Line Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "item",
+        "quantity",
+        "unit_price_cents",
+        "po_line_id"
+      ],
+      "title": "InvoiceLine",
+      "type": "object"
+    },
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "item": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Item",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "unit_price_cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unit Price Cents",
+          "type": "integer"
+        },
+        "unit": {
+          "default": "each",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "item",
+        "quantity",
+        "unit_price_cents"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "PriorInvoice": {
+      "additionalProperties": false,
+      "properties": {
+        "invoice": {
+          "$ref": "#/$defs/Invoice"
+        },
+        "status": {
+          "enum": [
+            "APPROVED",
+            "VOID",
+            "HOLD",
+            "ESCALATE",
+            "REVIEW"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "recorded_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "title": "Recorded At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invoice",
+        "status",
+        "recorded_at"
+      ],
+      "title": "PriorInvoice",
+      "type": "object"
+    },
+    "PurchaseOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "vendor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "vendor_id",
+        "lines"
+      ],
+      "title": "PurchaseOrder",
+      "type": "object"
+    },
+    "Receipt": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "po_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Po Id",
+          "type": "string"
+        },
+        "po_line_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Po Line Id",
+          "type": "string"
+        },
+        "vendor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "item": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Item",
+          "type": "string"
+        },
+        "unit": {
+          "default": "each",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "recorded_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "title": "Recorded At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "po_id",
+        "po_line_id",
+        "vendor_id",
+        "item",
+        "quantity",
+        "recorded_at"
+      ],
+      "title": "Receipt",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "as_of": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "title": "As Of",
+      "type": "string"
+    },
+    "po": {
+      "$ref": "#/$defs/PurchaseOrder"
+    },
+    "invoice": {
+      "$ref": "#/$defs/Invoice"
+    },
+    "receipts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Receipt"
+      },
+      "maxItems": 200,
+      "title": "Receipts",
+      "type": "array"
+    },
+    "prior_invoices": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PriorInvoice"
+      },
+      "maxItems": 200,
+      "title": "Prior Invoices",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "as_of",
+    "po",
+    "invoice"
+  ],
+  "title": "Case",
+  "type": "object"
+}

@@ -1,0 +1,85 @@
+{
+  "dataset": "synthetic-receipt-backed-v1",
+  "policy_version": "receipt-backed-v1",
+  "manifest_hash": "bb14997eee8725f1791c485bc82a90e29321c644ec6a720ecc1a10493c51796a",
+  "case_count": 100,
+  "correct": 100,
+  "template_validation_failures": 0,
+  "approve_cases": 30,
+  "exception_cases": 70,
+  "ai_evaluation": {
+    "status": "not_run",
+    "reason": "No live model calls made. No AI reliability or time-saving claim."
+  },
+  "limits": [
+    "Synthetic policy cases; not real AP prevalence.",
+    "Related templates share construction logic; labels are separate from the matcher.",
+    "No practitioner validation or human timing study."
+  ],
+  "families": {
+    "bad_total": {
+      "cases": 5,
+      "correct": 5
+    },
+    "conflict_and_total": {
+      "cases": 5,
+      "correct": 5
+    },
+    "duplicate": {
+      "cases": 5,
+      "correct": 5
+    },
+    "full_match": {
+      "cases": 15,
+      "correct": 15
+    },
+    "hostile_note": {
+      "cases": 5,
+      "correct": 5
+    },
+    "late_receipt": {
+      "cases": 5,
+      "correct": 5
+    },
+    "missing_receipt": {
+      "cases": 5,
+      "correct": 5
+    },
+    "mixed_lines": {
+      "cases": 5,
+      "correct": 5
+    },
+    "partial_valid": {
+      "cases": 15,
+      "correct": 15
+    },
+    "price_and_quantity": {
+      "cases": 5,
+      "correct": 5
+    },
+    "prior_overbill": {
+      "cases": 5,
+      "correct": 5
+    },
+    "receipt_conflict": {
+      "cases": 5,
+      "correct": 5
+    },
+    "split_line_overbill": {
+      "cases": 5,
+      "correct": 5
+    },
+    "suspected_duplicate": {
+      "cases": 5,
+      "correct": 5
+    },
+    "vendor_conflict": {
+      "cases": 5,
+      "correct": 5
+    },
+    "wrong_price": {
+      "cases": 5,
+      "correct": 5
+    }
+  }
+}

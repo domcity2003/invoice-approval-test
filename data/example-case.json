@@ -1,0 +1,80 @@
+{
+  "id": "import-example-partial_valid",
+  "title": "Partial delivery, correct bill",
+  "as_of": "2026-11-26T15:00:00Z",
+  "po": {
+    "id": "PO-import-example-partial_valid",
+    "vendor_id": "V-ALDER",
+    "lines": [
+      {
+        "id": "1",
+        "item": "Cartons",
+        "quantity": 100,
+        "unit_price_cents": 2000,
+        "unit": "each"
+      }
+    ]
+  },
+  "invoice": {
+    "id": "INV-import-example-partial_valid",
+    "number": "IMPORT-EXAMPLE-102",
+    "vendor_id": "V-ALDER",
+    "vendor_name": "Alder Supply Co.",
+    "po_id": "PO-import-example-partial_valid",
+    "date": "2026-11-25",
+    "lines": [
+      {
+        "id": "1",
+        "item": "Cartons",
+        "quantity": 40,
+        "unit_price_cents": 2000,
+        "unit": "each",
+        "po_line_id": "1"
+      }
+    ],
+    "total_cents": 80000,
+    "currency": "USD",
+    "other_charges_cents": 0,
+    "note": ""
+  },
+  "receipts": [
+    {
+      "id": "GR-import-example-partial_valid",
+      "po_id": "PO-import-example-partial_valid",
+      "po_line_id": "1",
+      "vendor_id": "V-ALDER",
+      "item": "Cartons",
+      "unit": "each",
+      "quantity": 60,
+      "recorded_at": "2026-11-24T10:00:00Z"
+    }
+  ],
+  "prior_invoices": [
+    {
+      "invoice": {
+        "id": "PRIOR-import-example-partial_valid",
+        "number": "EARLIER-001",
+        "vendor_id": "V-ALDER",
+        "vendor_name": "Alder Supply Co.",
+        "po_id": "PO-import-example-partial_valid",
+        "date": "2026-11-20",
+        "lines": [
+          {
+            "id": "1",
+            "item": "Cartons",
+            "quantity": 20,
+            "unit_price_cents": 2000,
+            "unit": "each",
+            "po_line_id": "1"
+          }
+        ],
+        "total_cents": 40000,
+        "currency": "USD",
+        "other_charges_cents": 0,
+        "note": ""
+      },
+      "status": "APPROVED",
+      "recorded_at": "2026-11-25T12:00:00Z"
+    }
+  ]
+}

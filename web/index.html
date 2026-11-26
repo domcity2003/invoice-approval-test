@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A working invoice review desk with synthetic records, receipt-backed matching, and a review history."
+    />
+    <title>Invoice Approval Test · Review desk</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to review desk</a>
+    <aside class="rail" aria-label="Application">
+      <a class="monogram" href="/" aria-label="Invoice Approval Test home">i<span>/</span></a>
+      <div class="rail-name">ACCOUNTS<br />PAYABLE</div>
+      <nav aria-label="Main navigation">
+        <button id="nav-desk" class="rail-link active" aria-current="page">
+          <span aria-hidden="true">▤</span>Review desk
+        </button>
+        <button id="nav-results" class="rail-link">
+          <span aria-hidden="true">◫</span>Method &amp; results
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <span class="dot"></span> Local workspace<br /><small>Synthetic records only</small>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="masthead">
+        <div>
+          <div class="eyebrow">THE INVOICE APPROVAL TEST <span class="version">/ 01</span></div>
+          <h1>Invoice review</h1>
+        </div>
+        <div class="header-right">
+          <span class="demo-tag">SIMULATED COMPANY</span
+          ><button id="import-open" class="button secondary">
+            Import case <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </header>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+      <section id="desk-view">
+        <div class="intro">
+          <p>Match the records. Resolve the exception. Record the decision.</p>
+          <span>USD · Receipt-backed policy v1</span>
+        </div>
+        <section class="summary-strip" aria-label="Queue summary" id="summary"></section>
+        <div class="workspace">
+          <section class="queue panel" aria-labelledby="queue-heading">
+            <div class="panel-heading">
+              <h2 id="queue-heading">Review queue <span id="queue-count" class="count"></span></h2>
+              <span class="small muted">16 seeded scenarios</span>
+            </div>
+            <div class="queue-tools">
+              <label class="search-label"
+                ><span aria-hidden="true">⌕</span
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Find vendor or invoice"
+                  aria-label="Search invoices"
+              /></label>
+              <label class="sr-only" for="filter">Filter invoices</label
+              ><select id="filter">
+                <option value="open">Open cases</option>
+                <option value="all">All cases</option>
+                <option value="blocked">Exceptions</option>
+                <option value="ready">Ready to approve</option>
+                <option value="reviewed">Reviewed</option>
+              </select>
+            </div>
+            <div class="queue-labels"><span>VENDOR / INVOICE</span><span>AMOUNT</span></div>
+            <div id="queue-list" class="queue-list" aria-label="Invoices"></div>
+            <div class="queue-footer">Decisions are saved locally. No payments are sent.</div>
+          </section>
+          <section id="case-detail" class="detail panel" aria-label="Selected invoice">
+            <div class="empty">Loading the review desk…</div>
+          </section>
+        </div>
+      </section>
+      <section id="results-view" hidden aria-labelledby="results-heading"></section>
+      <footer class="page-footer">
+        <span>Built around the source records.</span
+        ><span>All companies and transactions are fictional.</span>
+      </footer>
+    </main>
+    <dialog id="decision-dialog" aria-labelledby="decision-title">
+      <form id="decision-form">
+        <div class="dialog-heading">
+          <h2 id="decision-title">Record decision</h2>
+          <button type="button" class="icon-button close-dialog" aria-label="Close decision">
+            ×
+          </button>
+        </div>
+        <p id="decision-context" class="muted"></p>
+        <label for="reviewer">Reviewer</label
+        ><input id="reviewer" required maxlength="80" value="Demo reviewer" autocomplete="name" />
+        <label for="rationale">Reason for this decision</label
+        ><textarea
+          id="rationale"
+          rows="4"
+          required
+          maxlength="1000"
+          placeholder="What evidence supports your decision?"
+        ></textarea>
+        <p class="small muted">
+          The current evidence and explanation are saved with your decision.
+        </p>
+        <p id="decision-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button secondary close-dialog">Cancel</button
+          ><button type="submit" id="decision-submit" class="button primary">Save decision</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <form id="import-form">
+        <div class="dialog-heading">
+          <h2 id="import-title">Import a synthetic case</h2>
+          <button type="button" class="icon-button close-dialog" aria-label="Close import">
+            ×
+          </button>
+        </div>
+        <p class="muted">
+          Choose a JSON case matching the bundled example. Existing IDs and invoice numbers are
+          checked before anything is added.
+        </p>
+        <label for="case-file">Case JSON</label
+        ><input id="case-file" type="file" accept=".json,application/json" required />
+        <p class="small muted">
+          Use fictional data. This local demo does not extract PDFs or connect to an ERP.
+        </p>
+        <p id="import-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button secondary close-dialog">Cancel</button
+          ><button type="submit" class="button primary">Import case</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+      <form id="receipt-form">
+        <div class="dialog-heading">
+          <h2 id="receipt-title">Add receipt evidence</h2>
+          <button type="button" class="icon-button close-dialog" aria-label="Close receipt form">
+            ×
+          </button>
+        </div>
+        <p class="muted">Add a new goods receipt to this PO. The matching rules will run again.</p>
+        <label for="receipt-id">Receipt ID</label
+        ><input id="receipt-id" required maxlength="160" placeholder="GR-NEW-001" />
+        <label for="receipt-line">PO line</label
+        ><select id="receipt-line"></select>
+        <label for="receipt-quantity">Units received</label
+        ><input id="receipt-quantity" type="number" min="1" max="1000000" step="1" required />
+        <label for="receipt-time">Recorded at (UTC)</label
+        ><input id="receipt-time" type="datetime-local" step="1" required />
+        <p class="small muted">
+          Later evidence advances the review cutoff. Previous decisions keep their original
+          snapshot.
+        </p>
+        <p id="receipt-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button secondary close-dialog">Cancel</button
+          ><button type="submit" class="button primary">Add evidence</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
