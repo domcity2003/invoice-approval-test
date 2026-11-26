@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from .domain import Case, PriorInvoice, Receipt, digest, normalize_number
-from .explanations import PROMPT_VERSION, SYSTEM, Explanation, explain
+from .domain import MAX_PRIOR_INVOICES, Case, PriorInvoice, Receipt, digest, normalize_number
+from .explanations import PROMPT_VERSION, SYSTEM, ModelExplanation, explain
 from .matching import evaluate
 
 
@@ -57,6 +57,8 @@ class Store:
             db.close()
 
     def import_case(self, case: Case) -> bool:
+        if len(case.prior_invoices) > MAX_PRIOR_INVOICES:
+            raise ValueError(f"An import can include at most {MAX_PRIOR_INVOICES} prior invoices.")
         group_id = f"{case.po.vendor_id}:{case.po.id}"
         sources = {"po": case.po.model_dump(mode="json"), "as_of": case.as_of,
                    "receipts": [r.model_dump(mode="json") for r in case.receipts],
@@ -119,7 +121,7 @@ class Store:
         snapshot = self.snapshot(case_id)
         config = digest({"model": provider.model if provider else "template",
                          "prompt_version": PROMPT_VERSION, "instructions": SYSTEM,
-                         "schema": Explanation.model_json_schema(), "max_output_tokens": 1800})
+                         "schema": ModelExplanation.model_json_schema(), "max_output_tokens": 1800})
         with self.connect() as db:
             cached = db.execute("SELECT id,body FROM explanations WHERE case_id=? AND snapshot_hash=? AND config_key=?",
                                 (case_id, snapshot["snapshot_hash"], config)).fetchone()

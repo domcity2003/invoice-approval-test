@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .domain import Case, Receipt
+from .domain import ImportedCase, Receipt
 from .store import Conflict, Store
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,7 +85,7 @@ def create_app(database: Path | None = None, seed: bool = True) -> FastAPI:
         return {**store.snapshot(case_id), "history": store.history(case_id)}
 
     @app.post("/api/cases")
-    def import_case(case: Case):
+    def import_case(case: ImportedCase):
         return {"created": store.import_case(case), "case_id": case.id}
 
     @app.post("/api/cases/{case_id}/decisions")

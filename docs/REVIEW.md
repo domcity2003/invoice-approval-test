@@ -17,8 +17,10 @@ The review followed the policy and the write path, then looked for counterexampl
 | Template timing metadata made otherwise identical snapshots differ | History reconstruction checks could vary without an input change | Use deterministic timing metadata for templates. Provider latency is still measured. |
 | A full schema parse could hide an unsafe action in malformed output | A rejected response could escape the raw-recommendation count | Score the raw JSON action independently of the rest of the response schema. Retain failures separately. |
 | The static preview initially relied on exact HTML formatting | Formatting the HTML could leave an external stylesheet reference | Build the preview with format-tolerant asset replacement and verify it contains no external scripts/styles. |
+| Templates shared the model's 30-claim ceiling | A valid invoice with 31 matched lines could make the review queue fail to load | Keep the model ceiling and let the template explain every line. An API regression imports 31 lines and checks the last citation. |
+| The 200-record import limit also applied after local approvals were added | An approval could leave another invoice on the PO unreadable | Apply the limit to imported records. A regression checks that the 201-record snapshot remains readable and blocks the competing invoice with a $400 shortfall. |
 
-The browser security policy blocked opening the local HTML preview, and the shell cannot use localhost sockets. The review did not replace that blocked action with another browser surface. Layout, real browser interactions, and a normal socket-served session remain unverified here. The API was exercised through an entirely in-memory ASGI test loop that rejects file-descriptor registration.
+The browser blocked the local HTML URL. A subsequent headless Chrome check exited without rendering, and the loopback health request could not connect. Layout, browser interactions, and a socket-served session remain unverified. The API was exercised through an in-memory ASGI test loop that rejects file-descriptor registration.
 
 ## Writing pass
 

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from invoice_test.api import create_app
 from invoice_test.evaluation import evaluate_corpus
-from invoice_test.scenarios import corpus
+from invoice_test.scenarios import corpus, make_case
 
 
 @pytest.fixture
@@ -52,6 +52,29 @@ def test_static_frontend_and_policy(client):
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/api/health").json()["policy"] == "receipt-backed-v1"
+
+
+def test_valid_wide_invoice_keeps_all_template_evidence(client):
+    case = make_case("full_match", "wide-invoice").model_dump(mode="json")
+    po_line = case["po"]["lines"][0]
+    invoice_line = case["invoice"]["lines"][0]
+    receipt = case["receipts"][0]
+    line_ids = [str(n) for n in range(1, 32)]
+    case["po"]["lines"] = [{**po_line, "id": line_id} for line_id in line_ids]
+    case["receipts"] = [{**receipt, "id": f"GR-{line_id}", "po_line_id": line_id} for line_id in line_ids]
+    case["invoice"]["lines"] = [
+        {**invoice_line, "id": line_id, "po_line_id": line_id} for line_id in line_ids
+    ]
+    case["invoice"]["total_cents"] = 6_200_000
+    assert client.post("/api/cases", json=case).status_code == 200
+
+    response = client.get(f"/api/cases/{case['id']}")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["result"]["action"] == "APPROVE"
+    claims = result["explanation"]["displayed"]["claims"]
+    assert len(claims) == 31
+    assert "balance.31.available" in claims[-1]["evidence_ids"]
 
 
 def test_corpus_reproducible_and_manifest_enforced(tmp_path):

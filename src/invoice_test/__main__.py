@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-from .domain import Case
+from .domain import ImportedCase
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,7 +62,7 @@ def main():
             calls = run_experiment(ROOT / "data", args.output, OpenAIProvider(key, args.model), args.max_calls)
             print(f"Saved {calls} attempted model calls. Review raw outputs before drawing conclusions.")
         else:
-            case = Case.model_validate_json(args.case.read_text(encoding="utf-8"))
+            case = ImportedCase.model_validate_json(args.case.read_text(encoding="utf-8"))
             output = explain(case, evaluate(case), OpenAIProvider(key, args.model))
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps({"case_id": case.id, **output}, indent=2) + "\n", encoding="utf-8")

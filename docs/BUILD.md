@@ -11,7 +11,7 @@ Started November 26, 2026. Implementation and review: Codex; exact serving model
 | Review desk | Import, compare, decide, reopen history; shared PO concurrency checked in memory | Complete; normal browser session unverified |
 | Explanations | Templates; structured provider adapter; invalid output fallback | Complete; live model experiment optional and unrun |
 | Evaluation | Frozen corpus, leakage/group check, replayable offline report | Complete for synthetic rules and templates |
-| Release | Review record, 66 tests, source-copy verification, README, standalone preview | Local candidate verified within the environment's limits; visual QA blocked; see QA.md |
+| Release | Review record, 68 tests, source-copy verification, README, standalone preview | Local candidate verified within the environment's limits; visual QA blocked; see QA.md |
 
 ## Working method
 

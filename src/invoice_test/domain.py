@@ -11,6 +11,7 @@ Action = Literal["APPROVE", "HOLD", "ESCALATE"]
 Quantity = Annotated[int, Field(strict=True, gt=0, le=1_000_000)]
 Cents = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 Text = Annotated[str, Field(min_length=1, max_length=160)]
+MAX_PRIOR_INVOICES = 200
 
 
 class Record(BaseModel):
@@ -94,7 +95,7 @@ class Case(Record):
     po: PurchaseOrder
     invoice: Invoice
     receipts: Annotated[tuple[Receipt, ...], Field(max_length=200)] = ()
-    prior_invoices: Annotated[tuple[PriorInvoice, ...], Field(max_length=200)] = ()
+    prior_invoices: tuple[PriorInvoice, ...] = ()
 
     @model_validator(mode="after")
     def unique_sources(self):
@@ -107,6 +108,12 @@ class Case(Record):
         if self.invoice.date > self.as_of[:10]:
             raise ValueError("Invoice date cannot be after the review cutoff")
         return self
+
+
+class ImportedCase(Case):
+    model_config = ConfigDict(title="Case")
+
+    prior_invoices: Annotated[tuple[PriorInvoice, ...], Field(max_length=MAX_PRIOR_INVOICES)] = ()
 
 
 class Finding(Record):

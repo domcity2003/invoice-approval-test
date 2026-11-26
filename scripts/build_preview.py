@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from invoice_test.domain import Case  # noqa: E402
+from invoice_test.domain import ImportedCase  # noqa: E402
 from invoice_test.scenarios import demo_cases, make_case  # noqa: E402
 from invoice_test.store import Store  # noqa: E402
 
@@ -42,7 +42,7 @@ def build():
     output = ROOT / "preview.html"
     output.write_text(html, encoding="utf-8")
     (ROOT / "data" / "example-case.json").write_text(make_case("partial_valid", "import-example").model_dump_json(indent=2) + "\n", encoding="utf-8")
-    (ROOT / "data" / "case.schema.json").write_text(json.dumps(Case.model_json_schema(), indent=2) + "\n", encoding="utf-8")
+    (ROOT / "data" / "case.schema.json").write_text(json.dumps(ImportedCase.model_json_schema(), indent=2) + "\n", encoding="utf-8")
     print(f"Built {output.name}: {len(rows)} synthetic cases, read-only, no network requests.")
 
 

@@ -6,7 +6,7 @@ import time
 from typing import Annotated
 
 import httpx
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from .domain import Action, Case, Record, Result, digest
 
@@ -30,8 +30,14 @@ class Claim(Record):
 class Explanation(Record):
     summary: Annotated[str, Field(min_length=1, max_length=400)]
     action: Action
-    claims: Annotated[tuple[Claim, ...], Field(min_length=1, max_length=30)]
+    claims: Annotated[tuple[Claim, ...], Field(min_length=1)]
     next_step: Annotated[str, Field(min_length=1, max_length=400)]
+
+
+class ModelExplanation(Explanation):
+    model_config = ConfigDict(title="Explanation")
+
+    claims: Annotated[tuple[Claim, ...], Field(min_length=1, max_length=30)]
 
 
 def template(result: Result) -> Explanation:
@@ -91,7 +97,7 @@ def explain(case: Case, result: Result, provider=None) -> dict:
         model = provider.model
         try:
             raw, usage = provider.generate(packet(case, result))
-            response = Explanation.model_validate_json(raw)
+            response = ModelExplanation.model_validate_json(raw)
             reasons = validate_explanation(response, result)
         except Exception:
             # Never persist exception text: transport errors can contain credentials or request headers.
@@ -118,7 +124,7 @@ class OpenAIProvider:
         self.transport = transport
 
     def generate(self, evidence_packet: dict) -> tuple[str, dict | None]:
-        schema = Explanation.model_json_schema()
+        schema = ModelExplanation.model_json_schema()
         # OpenAI strict schemas require additionalProperties=false and every field required.
         with httpx.Client(timeout=25, transport=self.transport) as client:
             response = client.post("https://api.openai.com/v1/responses", headers={

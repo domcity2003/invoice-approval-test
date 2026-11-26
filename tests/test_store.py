@@ -89,6 +89,33 @@ def test_simultaneous_approvals_cannot_both_consume_the_balance(store):
         assert sorted(pool.map(approve, [a.id, b.id])) == [False, True]
 
 
+def test_shared_balance_stays_readable_at_the_import_history_limit(store):
+    a, b = shared_cases()
+    historical = [{
+        "invoice": {**a.invoice.model_dump(mode="json"), "id": f"OLD-{i}", "number": f"OLD-{i}"},
+        "status": "VOID",
+        "recorded_at": a.as_of,
+    } for i in range(201)]
+
+    def with_history(case, history):
+        return Case.model_validate({**case.model_dump(mode="json"), "prior_invoices": history})
+
+    with pytest.raises(ValueError, match="at most 200"):
+        store.import_case(with_history(a, historical))
+    store.import_case(with_history(a, historical[:200]))
+    store.import_case(with_history(b, historical[:200]))
+    decision(store, a.id)
+
+    after = store.list_cases()[1]
+    assert after["case"]["id"] == b.id
+    assert len(after["case"]["prior_invoices"]) == 201
+    assert after["result"]["action"] == "HOLD"
+    assert after["result"]["balances"][0]["available"] == 40
+    assert after["result"]["unsupported_cents"] == 40_000
+    with pytest.raises(Conflict, match="blocked"):
+        decision(store, b.id)
+
+
 def test_hold_does_not_reserve_and_void_releases_approved_units(store):
     a, b = shared_cases()
     store.import_case(a)

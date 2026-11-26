@@ -6,15 +6,15 @@ November 26, 2026. Local build, original code under MIT. All input examples and 
 
 | Check | Method | Result |
 | --- | --- | --- |
-| Financial and workflow suite | pytest, including competing approvals and stale snapshot checks | 66 tests passed |
+| Financial and workflow suite | pytest, including competing approvals, stale snapshots, and import size boundaries | 68 tests passed |
 | Quantity bounds | Exhaustive 3 × 3 × 3 × 6 grid inside a financial test | 162 combinations passed |
 | Frozen synthetic corpus | Verify manifest, separate expected actions/finding sets, group disjointness | 100/100 test cases matched |
 | Baseline output validation | Evidence IDs and conservative numeric checks | 0 template validation failures on test cases |
 | Model adapter | Mocked HTTP contract, wrong action, invalid JSON/IDs/numbers, timeout/error path | Passed with controlled fixtures; no live calls |
 | Frontend source | Node syntax check and rendering/state harness | Checked by `scripts/check.py`; no browser-layout claim |
 | Artifact structure | Python parsing, DOM-target IDs, JSON, relative documentation links, standalone preview assets | Checked by `scripts/check.py` |
-| Fresh source copy | Clean source tree with the tested dependency set | Passed; all 66 tests, offline evaluation, frontend checks, and artifact reproduction |
-| Visual browser QA | Attempted local-file preview | Blocked by browser URL policy; not completed |
+| Fresh source copy | Clean source tree with the tested dependency set | Passed; all 68 tests, offline evaluation, frontend checks, and artifact reproduction |
+| Visual browser QA | Local-file preview and headless Chrome launch | Browser blocked local URL; headless process exited before rendering |
 | Socket-served app | Attempted loopback start/health request | Environment disallows local socket connections; not completed |
 | Remote CI | GitHub Actions workflow included | Not run remotely |
 | AI effectiveness and reviewer time | Live model experiment / human study | Not run |
@@ -51,6 +51,6 @@ The standalone preview disables mutations and uses in-memory copies of synthetic
 
 ## Final checkout verification
 
-Verified staged source tree `e0c845cce90eff6dd5614f7c342b29ac0fa7895e` in a separate temporary checkout and a newly created virtual environment with the prepared dependency set. All 66 tests passed, the 100-case offline evaluation passed, and frontend/source checks passed. The report, raw offline results, example case, schema, and single-file preview reproduced exactly. Only documentation closeout changed afterward.
+Verified the staged tree in a separate temporary checkout and a new virtual environment with the prepared dependency set. All 68 tests passed, the 100-case offline evaluation passed, and frontend and source checks passed. The report, raw offline results, example case, schema, and single-file preview reproduced exactly.
 
 `scripts/verify_checkout.py` repeats this check against the staged Git tree. It intentionally excludes `.pth` files when preparing dependencies, so source imports come from the new checkout. It does not claim that a new PyPI install was tested.
