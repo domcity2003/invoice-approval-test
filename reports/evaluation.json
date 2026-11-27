@@ -7,10 +7,6 @@
   "template_validation_failures": 0,
   "approve_cases": 30,
   "exception_cases": 70,
-  "ai_evaluation": {
-    "status": "not_run",
-    "reason": "No live model calls made. No AI reliability or time-saving claim."
-  },
   "limits": [
     "Synthetic policy cases; not real AP prevalence.",
     "Related templates share construction logic; labels are separate from the matcher.",

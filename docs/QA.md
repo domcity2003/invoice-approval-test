@@ -6,18 +6,18 @@ November 26, 2026. Local build, original code under MIT. All input examples and 
 
 | Check | Method | Result |
 | --- | --- | --- |
-| Financial and workflow suite | pytest, including competing approvals, stale snapshots, and import size boundaries | 68 tests passed |
+| Financial and workflow suite | pytest, including competing approvals, stale snapshots, and import size boundaries | 59 tests passed |
 | Quantity bounds | Exhaustive 3 × 3 × 3 × 6 grid inside a financial test | 162 combinations passed |
 | Frozen synthetic corpus | Verify manifest, separate expected actions/finding sets, group disjointness | 100/100 test cases matched |
 | Baseline output validation | Evidence IDs and conservative numeric checks | 0 template validation failures on test cases |
-| Model adapter | Mocked HTTP contract, wrong action, invalid JSON/IDs/numbers, timeout/error path | Passed with controlled fixtures; no live calls |
+| Explanation validation | Changed action, unknown evidence ID, unsupported or uncited number are rejected | Passed |
 | Frontend source | Node syntax check and rendering/state harness | Checked by `scripts/check.py`; no browser-layout claim |
 | Artifact structure | Python parsing, DOM-target IDs, JSON, relative documentation links, standalone preview assets | Checked by `scripts/check.py` |
-| Fresh source copy | Clean source tree with the tested dependency set | Passed; all 68 tests, offline evaluation, frontend checks, and artifact reproduction |
+| Fresh source copy | Clean source tree with the tested dependency set | Passed; all 59 tests, offline evaluation, frontend checks, and artifact reproduction |
 | Visual browser QA | Local-file preview and headless Chrome launch | Browser blocked local URL; headless process exited before rendering |
 | Socket-served app | Attempted loopback start/health request | Environment disallows local socket connections; not completed |
-| Remote CI | GitHub Actions workflow included | Not run remotely |
-| AI effectiveness and reviewer time | Live model experiment / human study | Not run |
+| Remote CI | GitHub Actions workflow (`actions/checkout@v7`, `actions/setup-python@v7`) | Runs on each push; result appears on the repository's Actions tab. Not yet seen at the time of writing |
+| Reviewer time | Human study | Not run |
 
 ## Reproduce the checks
 
@@ -44,13 +44,13 @@ On a normal local desktop, run `python run.py serve` and check:
 4. Missing/late receipt and duplicate cases: verify the findings and escalation behavior remain understandable.
 5. Import `data/example-case.json` twice: one case added, second import idempotent.
 6. Search for an absent invoice: empty state. Return to the full queue and switch filters.
-7. View Method & results: 100/100 synthetic matching, explicit unrun AI/time study.
+7. View Method & results: 100/100 synthetic matching and the stated limits.
 8. Check at desktop width and about 390 px: queue, records table, dialogs, and controls remain usable. Tab through the controls, switch detail tabs with arrow keys, and close dialogs with Escape.
 
 The standalone preview disables mutations and uses in-memory copies of synthetic records. Its illustrative hold event has a fixed timestamp for reproducible builds.
 
 ## Final checkout verification
 
-Verified the staged tree in a separate temporary checkout and a new virtual environment with the prepared dependency set. All 68 tests passed, the 100-case offline evaluation passed, and frontend and source checks passed. The report, raw offline results, example case, schema, and single-file preview reproduced exactly.
+Verified the staged tree in a separate temporary checkout and a new virtual environment with the prepared dependency set. All 59 tests passed, the 100-case offline evaluation passed, and frontend and source checks passed. The report, raw offline results, example case, schema, and single-file preview reproduced exactly.
 
 `scripts/verify_checkout.py` repeats this check against the staged Git tree. It intentionally excludes `.pth` files when preparing dependencies, so source imports come from the new checkout. It does not claim that a new PyPI install was tested.

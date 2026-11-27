@@ -6,7 +6,7 @@ Matching: 100/100 cases matched their specified action and finding set.
 Mix: 30 approval cases; 70 exceptions.
 Template structural/numeric validation failures: 0.
 
-No live AI comparison or human timing study has been run. Template validation checks are not a semantic accuracy measurement.
+No human timing study has been run. Template validation checks are not a semantic accuracy measurement.
 
 | Scenario | Correct / cases |
 | --- | --- |

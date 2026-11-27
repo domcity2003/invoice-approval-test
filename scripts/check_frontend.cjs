@@ -68,7 +68,7 @@ async function check() {
     "&lt;script&gt;bad()&lt;/script&gt;",
   );
   await vm.runInContext("resultsView()", context);
-  assert.match(element("#results-view").innerHTML, /AI comparison: not run/);
+  assert.match(element("#results-view").innerHTML, /How the cases are checked/);
   assert.match(element("#results-view").innerHTML, /<progress/);
   await assert.rejects(vm.runInContext('api("/api/cases", {})', context), /read-only/);
   assert.equal(networkCalls, 0);

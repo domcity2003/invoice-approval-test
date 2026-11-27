@@ -1,10 +1,10 @@
-"""Reproducible offline evaluation. Does not call a model or count fixtures as AI results."""
+"""Reproducible offline evaluation of the matching rules and template explanations."""
 
 import json
 from pathlib import Path
 
 from .domain import Case, digest
-from .explanations import explain, validate_explanation, Explanation
+from .explanations import Explanation, explain, validate_explanation
 from .matching import evaluate
 
 
@@ -25,7 +25,7 @@ def evaluate_corpus(data_dir: Path, output_dir: Path) -> dict:
     for row in by_split["test"]:
         case = Case.model_validate(row["case"])
         actual = evaluate(case)
-        rendered = explain(case, actual)
+        rendered = explain(actual)
         results.append({"case_id": case.id, "family": row["family"],
                         "expected_action": row["expected_action"], "actual_action": actual.action,
                         "expected_codes": sorted(row["expected_codes"]),
@@ -34,7 +34,7 @@ def evaluate_corpus(data_dir: Path, output_dir: Path) -> dict:
                                    {f.code for f in actual.findings} == set(row["expected_codes"]),
                         "template_validation_errors": validate_explanation(
                             Explanation.model_validate(rendered["displayed"]), actual),
-                        "packet_hash": rendered["packet_hash"], "explanation": rendered})
+                        "evidence_hash": rendered["evidence_hash"], "explanation": rendered})
     report = {
         "dataset": "synthetic-receipt-backed-v1", "policy_version": "receipt-backed-v1",
         "manifest_hash": digest(manifest), "case_count": len(results),
@@ -42,7 +42,6 @@ def evaluate_corpus(data_dir: Path, output_dir: Path) -> dict:
         "template_validation_failures": sum(bool(r["template_validation_errors"]) for r in results),
         "approve_cases": sum(r["expected_action"] == "APPROVE" for r in results),
         "exception_cases": sum(r["expected_action"] != "APPROVE" for r in results),
-        "ai_evaluation": {"status": "not_run", "reason": "No live model calls made. No AI reliability or time-saving claim."},
         "limits": ["Synthetic policy cases; not real AP prevalence.",
                    "Related templates share construction logic; labels are separate from the matcher.",
                    "No practitioner validation or human timing study."],
@@ -57,7 +56,7 @@ def evaluate_corpus(data_dir: Path, output_dir: Path) -> dict:
              f"Matching: {report['correct']}/{report['case_count']} cases matched their specified action and finding set.",
              f"Mix: {report['approve_cases']} approval cases; {report['exception_cases']} exceptions.",
              f"Template structural/numeric validation failures: {report['template_validation_failures']}.", "",
-             "No live AI comparison or human timing study has been run. Template validation checks are not a semantic accuracy measurement.", "",
+             "No human timing study has been run. Template validation checks are not a semantic accuracy measurement.", "",
              "| Scenario | Correct / cases |", "| --- | --- |"]
     lines += [f"| {family} | {counts['correct']} / {counts['cases']} |" for family, counts in report["families"].items()]
     lines += ["", "## Limits", ""] + [f"- {limit}" for limit in report["limits"]]

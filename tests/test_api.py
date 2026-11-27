@@ -84,7 +84,6 @@ def test_corpus_reproducible_and_manifest_enforced(tmp_path):
     assert report["correct"] == report["case_count"] == 100
     assert report["approve_cases"] == 30
     assert report["template_validation_failures"] == 0
-    assert report["ai_evaluation"]["status"] == "not_run"
     path = a / "test.jsonl"
     data = path.read_text()
     path.write_text(data.replace('"quantity": 100', '"quantity": 101', 1))

@@ -6,11 +6,11 @@ The example that opens first: 100 cartons ordered, 60 received, and 20 already a
 
 ![Invoice review desk: queue, three-way match, quantity reconciliation and cited explanation](docs/review-desk.png)
 
-**[Open the read-only preview](preview.html)** — download the HTML file and open it in a browser. Everything is included in that one file. The full local app below supports imports, decisions, new receipts, and exports.
+**[Open the live preview](https://domcity2003.github.io/invoice-approval-test/preview.html)** — a read-only version of the review desk that runs in the browser. The full local app below supports imports, decisions, new receipts, and exports.
 
 ## Run locally
 
-Python 3.12 is the tested version. No API key, Node build, or external service is needed to use the review desk.
+Python 3.12 is the tested version. No API key, Node build, or external service is needed.
 
 ```powershell
 python -m venv .venv
@@ -45,9 +45,9 @@ The import button accepts the structure in [data/example-case.json](data/example
 
 ## What is checked
 
-The matching engine matches the specified action and finding set on **100/100 synthetic test cases**, with 30 approval cases and 70 exceptions. Full results and assumptions: [reports/EVALUATION.md](reports/EVALUATION.md).
+The matching engine returns the specified action and finding set on **100/100 test cases, all synthetic and written alongside the policy** (30 approvals, 70 exceptions), so the score shows the rules behave as specified, not how they would perform on real invoices. Full results and assumptions: [reports/EVALUATION.md](reports/EVALUATION.md).
 
-The test suite covers exact money arithmetic, cumulative quantities, duplicate imports, competing approvals, stale snapshots, voids, evidence timing, saved history, and explanation failures. A bounded quantity check exercises 162 combinations of ordered, received, prior-approved, and billed units.
+The test suite covers exact money arithmetic, cumulative quantities, duplicate imports, competing approvals, stale snapshots, voids, evidence timing, saved history, and explanation checks. A bounded quantity check exercises 162 combinations of ordered, received, prior-approved, and billed units.
 
 ```powershell
 .venv\Scripts\python -m pytest
@@ -55,15 +55,11 @@ The test suite covers exact money arithmetic, cumulative quantities, duplicate i
 .venv\Scripts\python scripts/check.py
 ```
 
-The last command also checks the frontend using Node.js, if installed. [docs/QA.md](docs/QA.md) records the checks actually run and the environment limitations. A workflow is provided for GitHub Actions; it has not been run remotely.
+The last command also checks the frontend using Node.js, if installed. [docs/QA.md](docs/QA.md) records the checks actually run and the environment limitations. A GitHub Actions workflow repeats the tests, evaluation, and checks on every push.
 
-## The AI experiment
+## Why rules decide
 
-The desk uses deterministic rules and clear templates. An optional OpenAI adapter can explain the **same findings and evidence** for comparison. It has no approval tools or database access. Invalid output falls back to the template while preserving the raw response and failure reason.
-
-The model is given the engine's findings and suggested action. This tests explanation faithfulness, rather than asking a model to discover the match. An opt-in runner uses frozen cases, limits calls per invocation, caches completed attempts, and scores saved raw recommendations separately from displayed fallbacks.
-
-**No live AI comparison or reviewer timing study has been run.** Controlled provider fixtures test the integration and failure paths. There is no claimed AI accuracy, productivity improvement, or money saved. Instructions and scoring limits are in [docs/EXPERIMENT.md](docs/EXPERIMENT.md).
+An approval has to be reproducible and auditable: the same records must always produce the same answer, and a reviewer must be able to see why. So a pure function decides, and every explanation is generated from its findings and cites the source fields behind each statement. The explanation layer is a narrow, read-only step. A language model could later draft the wording there, but it would never decide an action or touch the database.
 
 ## How it is built
 
@@ -79,7 +75,7 @@ Approval reconstructs the shared PO balance in a write transaction and checks th
 | [docs/QA.md](docs/QA.md) | Release checks and known gaps |
 | [THIRD_PARTY.md](THIRD_PARTY.md) | Open-source dependencies and prior art |
 
-The review record identifies automated checks and self-review separately; no independent practitioner review is claimed.
+The review record separates automated checks from self-review; no independent practitioner review is claimed.
 
 ## Limits
 

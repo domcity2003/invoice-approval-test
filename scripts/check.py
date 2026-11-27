@@ -1,4 +1,4 @@
-"""Source and artifact checks without a network request or live model call."""
+"""Source and artifact checks without a network request."""
 
 import ast
 import json

@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .domain import MAX_PRIOR_INVOICES, Case, PriorInvoice, Receipt, digest, normalize_number
-from .explanations import PROMPT_VERSION, SYSTEM, ModelExplanation, explain
+from .explanations import TEMPLATE_VERSION, explain
 from .matching import evaluate
 
 
@@ -105,7 +105,7 @@ class Store:
                               "revision": revision, "policy": result.policy_version})
         return {"case": case.model_dump(mode="json"), "result": result.model_dump(mode="json"),
                 "status": row["status"], "snapshot_hash": fingerprint,
-                "explanation": explain(case, result)}
+                "explanation": explain(result)}
 
     def snapshot(self, case_id: str) -> dict:
         with self.connect() as db:
@@ -117,18 +117,16 @@ class Store:
             db.execute("BEGIN")
             return [self._snapshot(db, row["id"]) for row in db.execute("SELECT id FROM cases ORDER BY rowid")]
 
-    def explain_case(self, case_id: str, provider=None) -> dict:
+    def explain_case(self, case_id: str) -> dict:
         snapshot = self.snapshot(case_id)
-        config = digest({"model": provider.model if provider else "template",
-                         "prompt_version": PROMPT_VERSION, "instructions": SYSTEM,
-                         "schema": ModelExplanation.model_json_schema(), "max_output_tokens": 1800})
+        config = digest({"method": "template", "version": TEMPLATE_VERSION})
         with self.connect() as db:
             cached = db.execute("SELECT id,body FROM explanations WHERE case_id=? AND snapshot_hash=? AND config_key=?",
                                 (case_id, snapshot["snapshot_hash"], config)).fetchone()
         if cached:
             return {"id": cached["id"], **json.loads(cached["body"]), "cached": True}
         result = evaluate(Case.model_validate(snapshot["case"]))
-        output = explain(Case.model_validate(snapshot["case"]), result, provider)
+        output = explain(result)
         run_id = str(uuid4())
         with self.connect() as db:
             db.execute("INSERT INTO explanations VALUES (?,?,?,?,?)",
