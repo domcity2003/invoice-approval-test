@@ -29,7 +29,7 @@ ESCALATE takes precedence when several findings apply. Reviewers may hold or esc
 
 Only APPROVED earlier invoices consume units. REVIEW, HOLD, ESCALATE, and VOID do not. This supersedes the initial planning proposal that held invoices should reserve quantities: that proposal could let unresolved invoices block one another.
 
-Approval locks the SQLite write transaction, reconstructs the shared PO evidence, verifies the review snapshot hash, reruns the rules, appends the decision event, and records approval. Two stale approvals cannot both consume the same units. A second submission with the old hash is rejected. Approved invoices are closed to further review except an explicit void with a reason; voiding releases their consumption. Voided cases remain in the history and cannot be reopened by a later decision.
+The local app serializes approval requests. A DuckDB transaction reconstructs the shared PO evidence, verifies the snapshot hash, reruns the rules, appends the event, and records approval. Two stale approvals cannot both consume the same units. A second submission with the old hash is rejected. Approved invoices are closed to further review except an explicit void with a reason. Voiding releases their consumption. Voided cases remain in the history and cannot be reopened by a later decision.
 
 Every case uses a global unique invoice ID and a unique vendor/normalized-number pair. Normalize case and whitespace only; punctuation stays meaningful. Exact reimports of the same case are idempotent. Conflicting case IDs, invoice IDs, or invoice numbers fail without a partial import.
 
@@ -39,7 +39,7 @@ Only receipts and prior invoices recorded at or before `as_of` are eligible. A f
 
 Cases sharing a PO must start with identical PO, receipt, prior-invoice, and cutoff evidence. Changes to those shared records or approved consumption invalidate affected review snapshots. Current local approvals are treated as effective in the updated simulated review snapshot; event creation timestamps record when the user acted. This is a review simulation, not a bitemporal accounting ledger.
 
-History is append-only through the application and protected by SQLite update/delete triggers. It is not cryptographically tamper-proof. The operator controls the local database. Reviewer names are labels entered locally, not authenticated identities.
+History is append-only through the application, and audit queries use a read-only connection. The operator controls the local database file. Reviewer names are labels entered locally.
 
 ## Worked example
 

@@ -32,7 +32,7 @@ class EvidenceUpdate(BaseModel):
 
 
 def create_app(database: Path | None = None, seed: bool = True) -> FastAPI:
-    store = Store(database or ROOT / "runtime" / "review.sqlite")
+    store = Store(database or ROOT / "runtime" / "review.duckdb")
     if seed and not store.list_cases():
         from .scenarios import demo_cases
 

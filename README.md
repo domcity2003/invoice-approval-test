@@ -6,11 +6,17 @@ The example that opens first: 100 cartons ordered, 60 received, and 20 already a
 
 ![Invoice review desk: queue, three-way match, quantity reconciliation and cited explanation](docs/review-desk.png)
 
-**[Open the live preview](https://domcity2003.github.io/invoice-approval-test/preview.html)** — a read-only version of the review desk that runs in the browser. The full local app below supports imports, decisions, new receipts, and exports.
+**[Open the live preview](https://domcity2003.github.io/invoice-approval-test/preview.html)** for a read-only version of the review desk. The local app supports imports, decisions, new receipts, and exports.
 
 ## Run locally
 
-Python 3.12 is the tested version. No API key, Node build, or external service is needed.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, one command starts the desk with pinned dependencies and Python 3.12. The app runs locally without an API key or database server.
+
+```powershell
+uv run --no-project --python 3.12 --with-requirements requirements.lock python run.py serve
+```
+
+To use a virtual environment directly:
 
 ```powershell
 python -m venv .venv
@@ -20,13 +26,11 @@ python -m venv .venv
 
 On macOS/Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The application seeds 16 fictional cases on the first start. Decisions persist in `runtime/review.sqlite`; restarting does not reset them. For a fresh review session, start with a new database path:
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The application seeds 16 fictional cases on the first start. Decisions persist in `runtime/review.duckdb`. When you upgrade an existing default session, the first start copies `runtime/review.sqlite` into DuckDB and keeps the original SQLite file. Close the previous app before upgrading. For a fresh review session, start with a new database path:
 
 ```powershell
-.venv\Scripts\python run.py serve --database runtime/another-session.sqlite --port 8766
+.venv\Scripts\python run.py serve --database runtime/another-session.duckdb --port 8766
 ```
-
-To use uv, run `uv venv --python 3.12` followed by `uv pip sync requirements.lock`; the remaining commands are unchanged. The lock file pins the tested application and test dependencies.
 
 ## Try these cases
 
@@ -57,13 +61,24 @@ The test suite covers exact money arithmetic, cumulative quantities, duplicate i
 
 The last command also checks the frontend using Node.js, if installed. [docs/QA.md](docs/QA.md) records the checks actually run and the environment limitations. A GitHub Actions workflow repeats the tests, evaluation, and checks on every push.
 
+## Review exceptions in SQL
+
+After saving a hold or escalation with a finding, stop the desk and export the exception summary or the evidence behind each finding.
+
+```powershell
+.venv\Scripts\python run.py exceptions
+.venv\Scripts\python run.py exceptions --detail
+```
+
+[The SQL views](src/invoice_test/sql/exception_reports.sql) read the saved decision snapshots. Their findings and evidence stay tied to the decision even after new receipts change the current match. The [control matrix](CONTROLS.md) maps each check to its risk, owner, frequency, evidence and test.
+
 ## Why rules decide
 
-An approval has to be reproducible and auditable: the same records must always produce the same answer, and a reviewer must be able to see why. So a pure function decides, and every explanation is generated from its findings and cites the source fields behind each statement. The explanation layer is a narrow, read-only step. A language model could later draft the wording there, but it would never decide an action or touch the database.
+Every approval follows the same rules and cites the fields behind each finding. The matching query checks the source records and calculates balances. Python uses those results to choose the permitted actions and render the evidence.
 
 ## How it is built
 
-Python and Pydantic validate the records. A pure function computes findings and quantity balances. SQLite records review events and serializes approval writes. FastAPI serves a small HTML/CSS/JavaScript interface from the same process.
+Python and Pydantic validate the records. [DuckDB SQL](src/invoice_test/sql/matching.sql) joins invoice and receipt lines to the PO, applies the cutoff and duplicate checks, and computes remaining quantities and shortfalls. A file-backed DuckDB ledger records review events. FastAPI serves the HTML/CSS/JavaScript interface from the same process.
 
 Approval reconstructs the shared PO balance in a write transaction and checks the evidence version before saving. A second reviewer cannot approve using a stale balance. Only approved invoices consume units; holds do not reserve inventory. Each event keeps the case, policy, findings, and displayed explanation used for that decision.
 
@@ -81,7 +96,7 @@ The review record separates automated checks from self-review; no independent pr
 
 All company names and transactions are fictional. The policy covers one company, USD, whole-unit physical goods, and exact references. It does not handle credits, returns, services, tolerance bands, or payment execution. Additional charges and other currencies require escalation.
 
-Reviewer names are local labels, not authenticated identities. The app binds to loopback and is intended for a local demonstration. Production use would need identity, authorization, operational controls, and validation against an actual AP policy. The event history is append-only through the app and protected by SQLite triggers; the local database owner can still alter the file.
+Reviewer names are local labels. The app binds to loopback and runs as a single local process. Production use would need identity, authorization, operational controls, and validation against an actual AP policy. The app only appends events and opens a read-only connection for audit queries. The local database owner can modify the file directly.
 
 Receipt shortfalls use PO prices. They exclude price discrepancies and can overlap across competing invoices. The reported amounts are simulated exceptions, not demonstrated savings.
 

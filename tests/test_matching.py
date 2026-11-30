@@ -133,3 +133,21 @@ def test_demo_vendor_names_have_consistent_ids():
             vendors.setdefault(case.invoice.vendor_id, set()).add(case.invoice.vendor_name)
     assert len(vendors) == 4
     assert all(len(names) == 1 for names in vendors.values())
+
+
+def test_invoice_item_conflict_blocks_approval():
+    case = change(make_case("full_match"), lambda d: d["invoice"]["lines"][0].update(item="Tape"))
+    result = evaluate(case)
+    assert result.action == "ESCALATE"
+    assert [finding.code for finding in result.findings] == ["ITEM_CONFLICT"]
+    assert result.evidence["invoice.line." + case.invoice.lines[0].id + ".item"] == "Tape"
+
+
+def test_additional_charges_require_escalation():
+    def edit(data):
+        data["invoice"]["other_charges_cents"] = 100
+        data["invoice"]["total_cents"] += 100
+
+    result = evaluate(change(make_case("full_match"), edit))
+    assert result.action == "ESCALATE"
+    assert [finding.code for finding in result.findings] == ["UNSUPPORTED_SCOPE"]

@@ -15,7 +15,7 @@ from invoice_test.store import Store  # noqa: E402
 
 def build():
     with tempfile.TemporaryDirectory() as temporary:
-        store = Store(Path(temporary) / "preview.sqlite")
+        store = Store(Path(temporary) / "preview.duckdb")
         for case in demo_cases():
             store.import_case(case)
         selected = store.snapshot("demo-prior_overbill")

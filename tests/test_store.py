@@ -3,6 +3,7 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+import duckdb
 import pytest
 
 from invoice_test.domain import Case, Receipt
@@ -12,7 +13,7 @@ from invoice_test.store import Conflict, Store
 
 @pytest.fixture
 def store(tmp_path):
-    return Store(tmp_path / "review.sqlite")
+    return Store(tmp_path / "review.duckdb")
 
 
 def decision(store, case_id, action="APPROVE", snapshot=None):
@@ -138,8 +139,9 @@ def test_history_preserves_evidence_and_is_append_only(store):
     event = store.history(case.id)[0]
     assert event["snapshot"] == before
     assert event["explanation"] == before["explanation"]
-    with store.connect() as db, pytest.raises(sqlite3.IntegrityError, match="append-only"):
-        db.execute("DELETE FROM events")
+    for statement in ("DELETE FROM events", "UPDATE events SET rationale = 'changed'"):
+        with store.connect() as db, pytest.raises(duckdb.InvalidInputException, match="read-only"):
+            db.execute(statement)
     assert len(store.history(case.id)) == 1
 
 
@@ -197,3 +199,52 @@ def test_repeat_hold_submission_is_stale_even_when_status_stays_hold(store):
     with pytest.raises(Conflict, match="changed"):
         decision(store, case.id, "HOLD", before)
     assert len(store.history(case.id)) == 2
+
+
+def test_exception_report_uses_saved_decision_evidence(store):
+    case = make_case("prior_overbill")
+    store.import_case(case)
+    before = store.snapshot(case.id)
+    decision(store, case.id, "HOLD", before)
+    receipt = Receipt(id="NEW-GR", po_id=case.po.id, po_line_id="1", vendor_id=case.po.vendor_id,
+                      item="Cartons", quantity=20, recorded_at="2026-11-27T10:00:00Z")
+    store.add_receipt(case.id, receipt, store.snapshot(case.id)["snapshot_hash"])
+    assert store.snapshot(case.id)["result"]["findings"] == []
+    assert store.exceptions() == [
+        {"finding_code": "QUANTITY_EXCEEDED", "policy_action": "HOLD",
+         "finding_count": 1, "review_count": 1, "case_count": 1}
+    ]
+    finding = store.exceptions(detail=True)[0]
+    assert finding["case_unsupported_cents"] == 40_000
+    assert finding["evidence_ids"] == before["result"]["findings"][0]["evidence_ids"]
+
+
+def test_sqlite_migration_preserves_decisions_and_explanation_cache(store, tmp_path):
+    case = make_case("full_match")
+    store.import_case(case)
+    decision(store, case.id)
+    before = store.snapshot(case.id)
+    history = store.history(case.id)
+    run_id = store.explain_case(case.id)["id"]
+    legacy = tmp_path / "legacy.sqlite"
+    with sqlite3.connect(legacy) as old, store.connect() as db:
+        for table, columns in (
+            ("sources", "group_id, body"),
+            ("cases", "id, group_id, body, import_hash, vendor, number, invoice_id, status"),
+            ("events", "id, case_id, action, reviewer, rationale, created_at, snapshot, explanation"),
+            ("explanations", "id, case_id, snapshot_hash, config_key, body"),
+        ):
+            old.execute(f"CREATE TABLE {table} ({columns})")
+            rows = db.execute(f"SELECT {columns} FROM {table}").fetchall()
+            markers = ", ".join("?" for _ in rows[0])
+            old.executemany(f"INSERT INTO {table} VALUES ({markers})", rows)
+    original = legacy.read_bytes()
+    migrated = Store(legacy.with_suffix(".duckdb"))
+    assert migrated.snapshot(case.id) == before
+    assert migrated.history(case.id) == history
+    run = migrated.explain_case(case.id)
+    assert run["id"] == run_id and run["cached"]
+    assert Store(legacy).history(case.id) == history
+    decision(migrated, case.id, "VOID")
+    assert migrated.history(case.id)[0]["id"] > history[0]["id"]
+    assert legacy.read_bytes() == original
