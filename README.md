@@ -1,12 +1,14 @@
 # The Invoice Approval Test
 
-An accounts-payable review desk. Compare an invoice with its purchase order and receipt history, inspect the exceptions, and record a decision with the evidence attached.
+An accounts-payable review desk that compares invoices with purchase orders and goods receipts, then saves decisions with the evidence behind them.
 
-The example that opens first: 100 cartons ordered, 60 received, and 20 already approved on an earlier invoice. A new invoice bills 60. Only 40 are available, so the invoice is held with a $400 receipt shortfall. A separate case shows a valid partial bill passing the same policy.
+**[Try the interactive demo](https://domcity2003.github.io/invoice-approval-test/preview.html)** · [Run locally](#run-locally) · [Control matrix](CONTROLS.md)
 
-![Invoice review desk: queue, three-way match, quantity reconciliation and cited explanation](docs/review-desk.png)
+[![Invoice review desk showing the queue, purchase order, goods received, invoice, and $400 receipt shortfall.](docs/review-desk.png)](https://domcity2003.github.io/invoice-approval-test/preview.html)
 
-**[Open the live preview](https://domcity2003.github.io/invoice-approval-test/preview.html)** for a read-only version of the review desk. The local app supports imports, decisions, new receipts, and exports.
+*The first demo case holds a $1,200 invoice. Of 100 cartons ordered, 60 arrived and 20 were already approved. The new invoice bills 60 against 40 available, leaving $400 unsupported.*
+
+The browser demo lets you inspect all 16 fictional cases. The local app supports imports, decisions, new receipts, and exports.
 
 ## Run locally
 
